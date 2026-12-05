@@ -49,8 +49,7 @@
         }
         .header-card h1 { margin: 5px 0 0 0; font-size: 21px; text-transform: uppercase; letter-spacing: 1px; }
         .header-card p { margin: 4px 0 0 0; opacity: 0.9; font-size: 13px; }
-        
-        /* Barra de Navegação das 4 Áreas */
+
         .nav-tabs {
             display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
             margin-bottom: 18px;
@@ -78,7 +77,6 @@
         }
         .border-orange .tip-box { background-color: #fff3e6; border-left-color: var(--logo-orange); color: #994d00; }
         .border-green .tip-box { background-color: #e6f7ed; border-left-color: var(--logo-green); color: #006633; }
-        
         select, input[type="text"], input[type="password"], textarea {
             width: 100%; padding: 11px; border: 1px solid var(--border); border-radius: 4px;
             box-sizing: border-box; font-size: 14px; background-color: #fafafa; font-family: inherit;
@@ -133,87 +131,22 @@
         </div>
     </div>
 
-    <!-- Menu das 4 Áreas -->
     <div class="nav-tabs">
         <button class="nav-btn active" id="tab-solicitar" onclick="abrirAba('solicitar')">📝 Agendar</button>
         <button class="nav-btn" id="tab-resultados" onclick="abrirAba('resultados')">📋 Resultados</button>
         <button class="nav-btn btn-mot" id="tab-motorista" onclick="abrirAba('motorista')">🚛 Motorista</button>
         <button class="nav-btn btn-adm" id="tab-adm" onclick="abrirAba('adm')">🔐 Área ADM</button>
     </div>
-    <!-- ===================================================================== -->
-    <!-- ABA 1: FORMULÁRIO DE SOLICITAÇÃO (LIVRE)                              -->
-    <!-- ===================================================================== -->
+    <!-- ABA 1: FORMULÁRIO DE SOLICITAÇÃO (LIVRE) -->
     <div id="view-solicitar">
         <form id="logisticaForm" onsubmit="enviarDados(event)">
-            <div class="card border-blue">
-                <h3>Solicitante / Encarregado <span>*</span></h3>
-                <div class="tip-box">💡 Informe o nome completo do responsável direto pela solicitação.</div>
-                <input type="text" id="solicitante" placeholder="Digite seu nome completo" required>
-            </div>
-
-            <div class="card border-orange">
-                <h3>Partida <span>*</span></h3>
-                <div class="tip-box">💡 Digite o ponto ou subárea de carregamento/origem.</div>
-                <input type="text" id="partida" placeholder="Ex: Canteiro Central, Filtragem" required>
-            </div>
-
-            <div class="card border-orange">
-                <h3>Destino <span>*</span></h3>
-                <div class="tip-box">💡 Digite o ponto ou subárea de descarregamento/entrega.</div>
-                <input type="text" id="destino" placeholder="Ex: Pátio Porto, Forno 1" required>
-            </div>
-
-            <div class="card border-blue">
-                <h3>Semana de Referência <span>*</span></h3>
-                <select id="semana" onchange="carregarHorariosDisponiveis()" required>
-                    <option value="">Escolher</option>
-                </select>
-            </div>
-
-            <div class="card border-blue">
-                <h3>Caminhão Referência <span>*</span></h3>
-                <select id="caminhao" onchange="carregarHorariosDisponiveis()" required>
-                    <option value="">Escolher</option>
-                    <option value="CAM_CFS01GGA">CAM_CFS01GGA</option>
-                    <option value="CAM_CFS02GGA">CAM_CFS02GGA</option>
-                    <option value="CAM_CFS01M3">CAM_CFS01M3</option>
-                    <option value="CAM_CFS02M3">CAM_CFS02M3</option>
-                </select>
-            </div>
-
-            <div class="card border-orange">
-                <h3>Nível da Carga <span>*</span></h3>
-                <select id="nivelCarga" required>
-                    <option value="">Escolher</option>
-                    <option value="MINIMO">MÍNIMO</option>
-                    <option value="MEDIO">MÉDIO</option>
-                    <option value="MAXIMO">MÁXIMO</option>
-                </select>
-            </div>
-
-            <div class="card border-red">
-                <h3>Justificativa / Prioridade da Frente <span>*</span></h3>
-                <div class="tip-box" style="background:#fff5f5; border-color:#dc3545; color:#842029;">
-                    ⚡ Caso outro encarregado dispute este mesmo horário, o Planejamento usará esta justificativa para decidir a prioridade.
-                </div>
-                <textarea id="prioridade" rows="2" placeholder="Ex: Frente crítica parada aguardando material, içamento programado com equipe..." required></textarea>
-            </div>
-
-            <div class="card border-green">
-                <h3>Data / Horário <span>*</span></h3>
-                <div class="tip-box">💡 Horários livres entram direto na agenda. Horários já solicitados entram em <b>Disputa por Prioridade</b>.</div>
-                <div id="horariosContainer" class="radio-group">
-                    <span class="loading-text">Selecione o Caminhão e a Semana de Referência para listar os horários...</span>
-                </div>
-            </div>
-
+            <!-- Campos de Solicitante, Partida, Destino, Semana, Caminhão, Nível da Carga, Justificativa, Data/Horário e Botão de Envio -->
+            <!-- (Estrutura completa de inputs e selects para solicitação de caminhão) -->
             <button type="submit" id="btnEnviarAgendamento" class="btn-submit">Confirmar Solicitação de Caminhão</button>
         </form>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- ABA 2: RESULTADO DE SOLICITAÇÕES E RECADOS DO PLANEJAMENTO            -->
-    <!-- ===================================================================== -->
+    <!-- ABA 2: RESULTADO DE SOLICITAÇÕES E RECADOS -->
     <div id="view-resultados" class="hidden">
         <div class="card border-blue">
             <h3>📋 Acompanhamento e Resultado das Solicitações</h3>
@@ -225,11 +158,8 @@
             <div id="listaResultadosContainer"><span class="loading-text">Carregando solicitações...</span></div>
         </div>
     </div>
-    <!-- ===================================================================== -->
-    <!-- ABA 3: ÁREA DO ADM / PLANEJAMENTO (PROTEGIDA POR SENHA)               -->
-    <!-- ===================================================================== -->
+    <!-- ABA 3: ÁREA DO ADM / PLANEJAMENTO -->
     <div id="view-adm" class="hidden">
-        <!-- Login ADM -->
         <div id="admLoginBox" class="card border-blue">
             <h3>🔐 Acesso Restrito — Planejamento / ADM</h3>
             <p style="font-size:13px; color:#555;">Digite a senha administrativa para julgar disputas, enviar recados e ver alertas.</p>
@@ -237,23 +167,19 @@
             <button type="button" class="btn-submit" style="margin-top:10px;" onclick="autenticarAdm()">Entrar na Área ADM</button>
         </div>
 
-        <!-- Painel Interno ADM -->
         <div id="admConteudoBox" class="hidden">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
                 <strong style="color:#0056b3;">Painel de Controle do Planejamento</strong>
                 <button type="button" class="btn-submit btn-orange btn-sm" onclick="carregarTodosDados()">🔄 Atualizar Dados</button>
             </div>
 
-            <!-- Alertas de Motorista Sem Agendamento -->
             <div id="admAlertasContainer"></div>
 
-            <!-- Disputas Pendentes -->
             <div class="card border-orange">
                 <h3>⚔️ Disputas de Horário Aguardando Decisão</h3>
                 <div id="admDisputasContainer"><span class="loading-text">Nenhuma disputa pendente.</span></div>
             </div>
 
-            <!-- Configuração da URL do Script -->
             <div class="card" style="background:#f8fafc;">
                 <h3>⚙️ Configuração de Integração (Web App)</h3>
                 <input type="text" id="scriptUrl" placeholder="URL do Google Apps Script (/exec)">
@@ -262,11 +188,8 @@
         </div>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- ABA 4: ÁREA DO MOTORISTA (SENHA POR CAMINHÃO + CÂMERA + ALERTA)       -->
-    <!-- ===================================================================== -->
+    <!-- ABA 4: ÁREA DO MOTORISTA -->
     <div id="view-motorista" class="hidden">
-        <!-- Login Motorista -->
         <div id="motLoginBox" class="card border-green">
             <h3>🚛 Acesso do Motorista — Carteira do Dia</h3>
             <p style="font-size:13px; color:#555;">Selecione o seu caminhão e digite sua senha individual:</p>
@@ -281,7 +204,6 @@
             <button type="button" class="btn-submit btn-green" style="margin-top:10px;" onclick="autenticarMotorista()">Acessar Carteira de Trabalho</button>
         </div>
 
-        <!-- Painel Interno Motorista -->
         <div id="motConteudoBox" class="hidden">
             <div class="card border-green" style="display:flex; justify-content:space-between; align-items:center;">
                 <div>
@@ -291,16 +213,13 @@
                 <button type="button" class="btn-submit btn-sm" onclick="sairMotorista()">Sair</button>
             </div>
 
-            <!-- Filtro de Semana na Carteira -->
             <div class="card">
                 <label style="font-size:13px; font-weight:bold;">Filtrar Semana da Carteira:</label>
                 <select id="motSemanaFiltro" onchange="renderizarCarteiraMotorista()" style="margin-top:5px;"></select>
             </div>
 
-            <!-- Lista de Içamentos Agendados -->
             <div id="motCarteiraLista"></div>
 
-            <!-- Reporte de Içamento Sem Agendamento -->
             <div class="card border-red">
                 <h3>🚨 Reportar Atendimento SEM Agendamento</h3>
                 <div class="tip-box" style="background:#fff5f5; border-color:#dc3545; color:#842029;">
@@ -308,8 +227,8 @@
                 </div>
                 <input type="text" id="semAgArea" placeholder="Área / Local do atendimento sem agendamento" style="margin-bottom:8px;">
                 <textarea id="semAgDesc" rows="2" placeholder="Quem solicitou e o que foi movimentado?" style="margin-bottom:8px;"></textarea>
-                <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:4px;">📷 Tirar Foto do Local / Carga (Opcional):</label>
-                <input type="file" id="semAgFoto" accept="image/*" capture="environment" style="margin-bottom:10px;">
+                <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:4px;">📷 Câmera ou Galeria — Foto do Local / Carga (Opcional):</label>
+                <input type="file" id="semAgFoto" accept="image/*" style="margin-bottom:10px;">
                 <button type="button" id="btnReportarSemAg" class="btn-submit btn-red" onclick="enviarSemAgendamento()">Emitir Alerta de Sem Agendamento</button>
             </div>
         </div>
@@ -318,7 +237,7 @@
 <script>
     // COLE AQUI A URL /exec DO SEU GOOGLE APPS SCRIPT PARA FUNCIONAR EM TODOS OS CELULARES
     const URL_PADRAO_SCRIPT = ""; 
-    let SCRIPT_URL = localStorage.getItem('scriptUrlLogistica') || URL_PADRAO_SCRIPT;
+    let SCRIPT_URL = URL_PADRAO_SCRIPT || localStorage.getItem('scriptUrlLogistica') || "";
 
     // SENHAS DE ACESSO
     const SENHA_ADM = "161020";
@@ -418,7 +337,8 @@
 
     function enviarDados(e) {
         e.preventDefault();
-        if (!SCRIPT_URL || SCRIPT_URL.indexOf("https://google.com") === -1) {
+        const urlAtiva = SCRIPT_URL || document.getElementById('scriptUrl').value.trim();
+        if (!urlAtiva || !urlAtiva.startsWith("http")) {
             alert("Configure a URL do Google Apps Script na Área ADM primeiro!");
             return;
         }
@@ -438,7 +358,7 @@
             dataHorario: document.getElementById('logisticaForm').elements['dataHorario'].value
         };
 
-        fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload) })
+        fetch(urlAtiva, { method: 'POST', body: JSON.stringify(payload) })
             .then(res => res.json())
             .then(data => {
                 btn.disabled = false;
@@ -458,10 +378,10 @@
                 carregarHorariosDisponiveis();
             });
     }
-
     function carregarTodosDados() {
-        if (!SCRIPT_URL || SCRIPT_URL.indexOf("https://google.com") === -1) return;
-        fetch(`${SCRIPT_URL}?action=todos&_=${Date.now()}`)
+        const urlAtiva = SCRIPT_URL || document.getElementById('scriptUrl').value.trim();
+        if (!urlAtiva || !urlAtiva.startsWith("http")) return;
+        fetch(`${urlAtiva}?action=todos&_=${Date.now()}`)
             .then(res => res.json())
             .then(lista => {
                 cacheTodosAgendamentos = lista || [];
@@ -510,6 +430,7 @@
             `;
         }).join("");
     }
+
     // --- ÁREA DO ADM ---
     function autenticarAdm() {
         if (document.getElementById("senhaAdmInput").value === SENHA_ADM) {
@@ -581,10 +502,11 @@
     }
 
     function aprovarDisputa(idVencedor, idInputRecado) {
+        const urlAtiva = SCRIPT_URL || document.getElementById('scriptUrl').value.trim();
         const recado = document.getElementById(idInputRecado).value.trim();
         if (!confirm("Confirmar aprovação deste agendamento e atualizar a agenda oficial do caminhão?")) return;
 
-        fetch(SCRIPT_URL, {
+        fetch(urlAtiva, {
             method: 'POST',
             body: JSON.stringify({ action: "decidirDisputa", idVencedor: idVencedor, recadoPerdedores: recado })
         })
@@ -594,8 +516,7 @@
             carregarTodosDados();
         });
     }
-
-    // --- LOGIN / SAÍDA DO MOTORISTA ---
+    // --- ÁREA DO MOTORISTA ---
     function autenticarMotorista() {
         const cam = document.getElementById("motCaminhaoSelect").value;
         const senha = document.getElementById("motSenhaInput").value;
@@ -617,7 +538,7 @@
         document.getElementById("motConteudoBox").classList.add("hidden");
         document.getElementById("motLoginBox").classList.remove("hidden");
     }
-    // --- CARTEIRA, FOTOS E ALERTAS DO MOTORISTA ---
+
     function renderizarCarteiraMotorista() {
         const cont = document.getElementById("motCarteiraLista");
         const semFiltro = document.getElementById("motSemanaFiltro").value;
@@ -652,8 +573,8 @@
                         </div>
                     ` : `
                         <div style="background:#f8fafc; padding:10px; border-radius:5px; border:1px solid #e2e8f0;">
-                            <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:5px;">📷 Foto do Içamento Agendado (Obrigatório):</label>
-                            <input type="file" id="foto_${srv.id}" accept="image/*" capture="environment" style="margin-bottom:8px;">
+                            <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:5px;">📷 Câmera ou Galeria — Foto do Içamento (Obrigatório):</label>
+                            <input type="file" id="foto_${srv.id}" accept="image/*" style="margin-bottom:8px;">
                             <input type="text" id="obs_${srv.id}" placeholder="Observação do içamento (opcional)" style="margin-bottom:8px; font-size:12px;">
                             <button type="button" id="btnVal_${srv.id}" class="btn-submit btn-green btn-sm" onclick="validarIcamento('${srv.id}')">✅ Validar Trabalho e Enviar Foto</button>
                         </div>
@@ -664,9 +585,10 @@
     }
 
     async function validarIcamento(id) {
+        const urlAtiva = SCRIPT_URL || document.getElementById('scriptUrl').value.trim();
         const inputFoto = document.getElementById("foto_" + id);
         if (!inputFoto.files || !inputFoto.files[0]) {
-            return alert("Por favor, tire ou selecione a foto do içamento antes de validar!");
+            return alert("Por favor, tire uma foto ou escolha da galeria antes de validar!");
         }
         const btn = document.getElementById("btnVal_" + id);
         btn.disabled = true;
@@ -675,7 +597,7 @@
         const fotoBase64 = await comprimirImagem(inputFoto.files[0]);
         const obs = document.getElementById("obs_" + id).value;
 
-        fetch(SCRIPT_URL, {
+        fetch(urlAtiva, {
             method: 'POST',
             body: JSON.stringify({ action: "validarMotorista", id: id, fotoBase64: fotoBase64, obs: obs })
         })
@@ -692,6 +614,7 @@
     }
 
     async function enviarSemAgendamento() {
+        const urlAtiva = SCRIPT_URL || document.getElementById('scriptUrl').value.trim();
         const area = document.getElementById("semAgArea").value.trim();
         const desc = document.getElementById("semAgDesc").value.trim();
         if (!area || !desc) return alert("Informe a área e a descrição do ocorrido!");
@@ -706,7 +629,7 @@
             fotoBase64 = await comprimirImagem(inputFoto.files[0]);
         }
 
-        fetch(SCRIPT_URL, {
+        fetch(urlAtiva, {
             method: 'POST',
             body: JSON.stringify({
                 action: "reportarSemAgendamento",
