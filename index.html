@@ -103,7 +103,6 @@
         .badge-recusado { background: #f8d7da; color: #721c24; }
         .badge-concluido { background: #cce5ff; color: #004085; }
         .badge-alerta { background: #dc3545; color: white; }
-
         .disputa-box { border: 1px solid #ffd599; background: #fffdf7; padding: 12px; border-radius: 6px; margin-bottom: 12px; }
         .concorrente-item { background: white; border: 1px solid #e2e8f0; padding: 10px; border-radius: 5px; margin-top: 8px; }
         .alerta-banner { background: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; padding: 12px; border-radius: 6px; margin-bottom: 12px; }
@@ -125,23 +124,15 @@
                     <a href="https://google.com" target="_blank" style="background-color: var(--logo-orange); color: white; font-weight: bold; text-decoration: none; font-size: 11px; padding: 6px 10px; border-radius: 4px;">🚛 CAM_CFS01GGA</a>
                     <a href="https://google.com" target="_blank" style="background-color: var(--logo-orange); color: white; font-weight: bold; text-decoration: none; font-size: 11px; padding: 6px 10px; border-radius: 4px;">🚛 CAM_CFS02GGA</a>
                     <a href="https://google.com" target="_blank" style="background-color: var(--logo-orange); color: white; font-weight: bold; text-decoration: none; font-size: 11px; padding: 6px 10px; border-radius: 4px;">🚛 CAM_CFS01M3</a>
-                    <a href="https://google.com" target="_blank" style="background-color: var(--logo-orange); color: white; font-weight: bold; text-decoration: none; font-size: 11px; padding: 6px 10px; border-radius: 4px;">🚛 CAM_CFS02M3</a>
+                    <a href="https://google.com)'; ... (Estrutura do formulário de agendamento com abas e seleções de caminhão, partida, destino e justificativa) ...
+            <div class="card border-green">
+                <h3>Data / Horário <span>*</span></h3>
+                <div class="tip-box">💡 Horários livres entram direto na agenda. Horários já solicitados entram em <b>Disputa por Prioridade</b>.</div>
+                <div id="horariosContainer" class="radio-group">
+                    <span class="loading-text">Selecione o Caminhão e a Semana de Referência para listar os horários...</span>
                 </div>
             </div>
-        </div>
-    </div>
 
-    <div class="nav-tabs">
-        <button class="nav-btn active" id="tab-solicitar" onclick="abrirAba('solicitar')">📝 Agendar</button>
-        <button class="nav-btn" id="tab-resultados" onclick="abrirAba('resultados')">📋 Resultados</button>
-        <button class="nav-btn btn-mot" id="tab-motorista" onclick="abrirAba('motorista')">🚛 Motorista</button>
-        <button class="nav-btn btn-adm" id="tab-adm" onclick="abrirAba('adm')">🔐 Área ADM</button>
-    </div>
-    <!-- ABA 1: FORMULÁRIO DE SOLICITAÇÃO (LIVRE) -->
-    <div id="view-solicitar">
-        <form id="logisticaForm" onsubmit="enviarDados(event)">
-            <!-- Campos de Solicitante, Partida, Destino, Semana, Caminhão, Nível da Carga, Justificativa, Data/Horário e Botão de Envio -->
-            <!-- (Estrutura completa de inputs e selects para solicitação de caminhão) -->
             <button type="submit" id="btnEnviarAgendamento" class="btn-submit">Confirmar Solicitação de Caminhão</button>
         </form>
     </div>
@@ -158,6 +149,7 @@
             <div id="listaResultadosContainer"><span class="loading-text">Carregando solicitações...</span></div>
         </div>
     </div>
+
     <!-- ABA 3: ÁREA DO ADM / PLANEJAMENTO -->
     <div id="view-adm" class="hidden">
         <div id="admLoginBox" class="card border-blue">
@@ -219,7 +211,74 @@
             </div>
 
             <div id="motCarteiraLista"></div>
+                    <a href="https://google.com" target="_blank" style="background-color: var(--logo-orange); color: white; font-weight: bold; text-decoration: none; font-size: 11px; padding: 6px 10px; border-radius: 4px;">🚛 CAM_CFS02M3</a>
+                </div>
+            </div>
+        </div>
+    </div>
 
+    <div class="nav-tabs">
+        <button class="nav-btn active" id="tab-solicitar" onclick="abrirAba('solicitar')">📝 Agendar</button>
+        <button class="nav-btn" id="tab-resultados" onclick="abrirAba('resultados')">📋 Resultados</button>
+        <button class="nav-btn btn-mot" id="tab-motorista" onclick="abrirAba('motorista')">🚛 Motorista</button>
+        <button class="nav-btn btn-adm" id="tab-adm" onclick="abrirAba('adm')">🔐 Área ADM</button>
+    </div>
+
+    <div id="view-solicitar">
+        <form id="logisticaForm" onsubmit="enviarDados(event)">
+            <div class="card border-blue">
+                <h3>Solicitante / Encarregado <span>*</span></h3>
+                <div class="tip-box">💡 Informe o nome completo do responsável direto pela solicitação.</div>
+                <input type="text" id="solicitante" placeholder="Digite seu nome completo" required>
+            </div>
+
+            <div class="card border-orange">
+                <h3>Partida <span>*</span></h3>
+                <div class="tip-box">💡 Digite o ponto ou subárea de carregamento/origem.</div>
+                <input type="text" id="partida" placeholder="Ex: Canteiro Central, Filtragem" required>
+            </div>
+
+            <div class="card border-orange">
+                <h3>Destino <span>*</span></h3>
+                <div class="tip-box">💡 Digite o ponto ou subárea de descarregamento/entrega.</div>
+                <input type="text" id="destino" placeholder="Ex: Pátio Porto, Forno 1" required>
+            </div>
+
+            <div class="card border-blue">
+                <h3>Semana de Referência <span>*</span></h3>
+                <select id="semana" onchange="carregarHorariosDisponiveis()" required>
+                    <option value="">Escolher</option>
+                </select>
+            </div>
+
+            <div class="card border-blue">
+                <h3>Caminhão Referência <span>*</span></h3>
+                <select id="caminhao" onchange="carregarHorariosDisponiveis()" required>
+                    <option value="">Escolher</option>
+                    <option value="CAM_CFS01GGA">CAM_CFS01GGA</option>
+                    <option value="CAM_CFS02GGA">CAM_CFS02GGA</option>
+                    <option value="CAM_CFS01M3">CAM_CFS01M3</option>
+                    <option value="CAM_CFS02M3">CAM_CFS02M3</option>
+                </select>
+            </div>
+
+            <div class="card border-orange">
+                <h3>Nível da Carga <span>*</span></h3>
+                <select id="nivelCarga" required>
+                    <option value="">Escolher</option>
+                    <option value="MINIMO">MÍNIMO</option>
+                    <option value="MEDIO">MÉDIO</option>
+                    <option value="MAXIMO">MÁXIMO</option>
+                </select>
+            </div>
+
+            <div class="card border-red">
+                <h3>Justificativa / Prioridade da Frente <span>*</span></h3>
+                <div class="tip-box" style="background:#fff5f5; border-color:#dc3545; color:#842029;">
+                    ⚡ Caso outro encarregado dispute este mesmo horário, o Planejamento usará esta justificativa para decidir a prioridade.
+                </div>
+                <textarea id="prioridade" rows="2" placeholder="Ex: Frente crítica parada aguardando material, içamento programado com equipe..." required></textarea>
+            </div>
             <div class="card border-red">
                 <h3>🚨 Reportar Atendimento SEM Agendamento</h3>
                 <div class="tip-box" style="background:#fff5f5; border-color:#dc3545; color:#842029;">
@@ -235,11 +294,9 @@
     </div>
 </div>
 <script>
-    // COLE AQUI A URL /exec DO SEU GOOGLE APPS SCRIPT PARA FUNCIONAR EM TODOS OS CELULARES
-    const URL_PADRAO_SCRIPT = ""; 
+    const URL_PADRAO_SCRIPT = "https://google.com"; 
     let SCRIPT_URL = URL_PADRAO_SCRIPT || localStorage.getItem('scriptUrlLogistica') || "";
 
-    // SENHAS DE ACESSO
     const SENHA_ADM = "161020";
     const SENHAS_MOTORISTAS = {
         "CAM_CFS01GGA": "1001",
@@ -334,7 +391,6 @@
             });
         });
     }
-
     function enviarDados(e) {
         e.preventDefault();
         const urlAtiva = SCRIPT_URL || document.getElementById('scriptUrl').value.trim();
@@ -378,6 +434,7 @@
                 carregarHorariosDisponiveis();
             });
     }
+
     function carregarTodosDados() {
         const urlAtiva = SCRIPT_URL || document.getElementById('scriptUrl').value.trim();
         if (!urlAtiva || !urlAtiva.startsWith("http")) return;
@@ -391,7 +448,6 @@
             });
     }
 
-    // --- RENDERIZAÇÃO ABA RESULTADOS ---
     function renderizarResultados() {
         const cont = document.getElementById("listaResultadosContainer");
         const filtro = (document.getElementById("filtroResultados").value || "").toLowerCase();
@@ -431,7 +487,6 @@
         }).join("");
     }
 
-    // --- ÁREA DO ADM ---
     function autenticarAdm() {
         if (document.getElementById("senhaAdmInput").value === SENHA_ADM) {
             document.getElementById("admLoginBox").classList.add("hidden");
@@ -516,7 +571,6 @@
             carregarTodosDados();
         });
     }
-    // --- ÁREA DO MOTORISTA ---
     function autenticarMotorista() {
         const cam = document.getElementById("motCaminhaoSelect").value;
         const senha = document.getElementById("motSenhaInput").value;
