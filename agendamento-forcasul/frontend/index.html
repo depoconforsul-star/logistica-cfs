@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agendamento Logístico — Consórcio Força Sul</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="container">
+    <header class="header-card">
+        <img src="img/logo.png" alt="Logo Consórcio Força Sul" class="brand-logo" onerror="this.style.display='none'">
+        <div class="header-text">
+            <h1>Agendamento Logístico</h1>
+            <p>Consórcio Força Sul — Controle Operacional de Caminhões</p>
+        </div>
+    </header>
+
+    <main id="screen-dashboard" class="screen">
+        <section class="card border-blue">
+            <h3>📦 Agendar Caminhão (Área do Solicitante)</h3>
+            <p class="tip-box">Selecione o caminhão abaixo para visualizar a agenda semanal (Segunda a Sábado) e solicitar horários.</p>
+            <div id="gridCaminhoesSolicitante" class="grid-trucks"></div>
+        </section>
+
+        <section class="card border-green">
+            <h3>👷 Operação e Controle</h3>
+            <div class="grid-actions">
+                <button type="button" class="btn-big btn-green" onclick="navegarPara('screen-motorista-escolha')">
+                    🚛 Carteira de Trabalho do Motorista
+                    <small>Acesso exclusivo por caminhão e senha</small>
+                </button>
+                <button type="button" class="btn-big btn-dark" onclick="abrirModalLoginAdm()">
+                    🔐 Dados Mestre (Planejamento)
+                    <small>Julgar disputas e resetar horários</small>
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <section id="screen-agenda" class="screen hidden">
+        <div class="top-bar">
+            <button type="button" class="btn-back" onclick="navegarPara('screen-dashboard')">⬅ Voltar à Dashboard</button>
+            <span id="agendaCaminhaoBadge" class="truck-badge"></span>
+        </div>
+
+        <div class="card border-blue">
+            <h3>📅 Selecione a Semana de Referência</h3>
+            <p class="tip-box">Clique na semana desejada para abrir a grade de Segunda a Sábado. Horários ocupados abrem disputa por prioridade.</p>
+            <div id="listaSemanasContainer" class="accordion-list"></div>
+        </div>
+    </section>
+
+    <section id="screen-motorista-escolha" class="screen hidden">
+        <div class="top-bar">
+            <button type="button" class="btn-back" onclick="navegarPara('screen-dashboard')">⬅ Voltar à Dashboard</button>
+            <span class="truck-badge bg-green">Carteira do Motorista</span>
+        </div>
+
+        <div class="card border-green">
+            <h3>🚛 Selecione o seu Caminhão</h3>
+            <p class="tip-box">Toque no caminhão que você está operando e informe sua senha individual.</p>
+            <div id="gridCaminhoesMotorista" class="grid-trucks"></div>
+        </div>
+    </section>
+
+    <section id="screen-motorista-carteira" class="screen hidden">
+        <div class="top-bar">
+            <button type="button" class="btn-back" onclick="sairMotorista()">🚪 Sair da Carteira</button>
+            <span id="motCarteiraTitulo" class="truck-badge bg-green"></span>
+        </div>
+
+        <div class="card border-green">
+            <label for="filtroDiaMotorista" class="label-bold">Filtrar por Semana / Dia:</label>
+            <select id="filtroDiaMotorista" onchange="renderizarCarteiraMotorista()"></select>
+        </div>
+
+        <div id="listaAtividadesMotorista"></div>
+    </section>
+
+    <section id="screen-dados-mestre" class="screen hidden">
+        <div class="top-bar">
+            <button type="button" class="btn-back" onclick="navegarPara('screen-dashboard')">⬅ Sair dos Dados Mestre</button>
+            <span class="truck-badge bg-dark">🔐 Dados Mestre</span>
+        </div>
+
+        <div class="card border-orange">
+            <h3>⚔️ Disputas Aguardando Julgamento</h3>
+            <p class="tip-box orange">Analise encarregado, prioridade, peso e tipo de carga para definir quem fica com o horário.</p>
+            <div id="containerDisputasAdm"></div>
+        </div>
+
+        <div class="card border-blue">
+            <h3>🗂️ Todos os Agendamentos Ativos (Resetar / Deixar 100% Vago)</h3>
+            <p class="tip-box">Caso algum horário tenha sido preenchido errado, clique em <b>Resetar Horário</b> para deixá-lo vago novamente.</p>
+            <div class="filter-row">
+                <select id="filtroAdmCaminhao" onchange="renderizarTabelaGeralAdm()">
+                    <option value="">Todos os Caminhões</option>
+                </select>
+                <input type="text" id="filtroAdmTexto" placeholder="Buscar encarregado ou semana..." onkeyup="renderizarTabelaGeralAdm()">
+            </div>
+            <div id="containerGeralAdm"></div>
+        </div>
+    </section>
+</div>
+
+<div id="modalAgendamento" class="modal-overlay hidden">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3 id="modalAgendamentoTitulo">Solicitar Horário</h3>
+            <button type="button" class="btn-close" onclick="fecharModal('modalAgendamento')">✖</button>
+        </div>
+        <div id="modalDisputaAviso" class="alert-warning hidden">
+            ⚔️ <b>Atenção:</b> Este horário já possui solicitação. Seu pedido abrirá uma <b>Disputa por Prioridade</b> nos Dados Mestre.
+        </div>
+        <form id="formSolicitacao" onsubmit="salvarNovaSolicitacao(event)">
+            <input type="hidden" id="formCaminhao">
+            <input type="hidden" id="formSemanaId">
+            <input type="hidden" id="formSemanaLabel">
+            <input type="hidden" id="formDiaLabel">
+            <input type="hidden" id="formHorario">
+
+            <div class="form-group">
+                <label>Encarregado / Solicitante <span>*</span></label>
+                <input type="text" id="inpEncarregado" placeholder="Nome do encarregado responsável" required>
+            </div>
+
+            <div class="form-group">
+                <label>Prioridade <span>*</span></label>
+                <select id="inpPrioridade" required>
+                    <option value="">Escolher...</option>
+                    <option value="MÍNIMO">MÍNIMO</option>
+                    <option value="MÉDIO">MÉDIO</option>
+                    <option value="MÁXIMO">MÁXIMO</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Peso da Carga <span>*</span></label>
+                <input type="text" id="inpPesoCarga" placeholder="Ex: 2.500 kg ou 4 ton" required>
+            </div>
+
+            <div class="form-group">
+                <label>Tipo de Carga <span>*</span></label>
+                <select id="inpTipoCarga" required>
+                    <option value="">Escolher...</option>
+                    <option value="MÍNIMO">MÍNIMO</option>
+                    <option value="MÉDIO">MÉDIO</option>
+                    <option value="MÁXIMO">MÁXIMO</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Observação / Trajeto (Opcional)</label>
+                <input type="text" id="inpObservacao" placeholder="Ex: Canteiro Central -> Forno 1">
+            </div>
+
+            <button type="submit" class="btn-submit">Confirmar Solicitação</button>
+        </form>
+    </div>
+</div>
+
+<div id="modalSenhaMotorista" class="modal-overlay hidden">
+    <div class="modal-box modal-sm">
+        <div class="modal-header">
+            <h3>🔐 Acesso: <span id="lblMotCaminhao"></span></h3>
+            <button type="button" class="btn-close" onclick="fecharModal('modalSenhaMotorista')">✖</button>
+        </div>
+        <form onsubmit="validarLoginMotorista(event)">
+            <div class="form-group">
+                <label>Senha Exclusiva do Caminhão</label>
+                <input type="password" id="inpSenhaMotorista" placeholder="Digite sua senha" required>
+            </div>
+            <button type="submit" class="btn-submit btn-green">Entrar na Carteira</button>
+        </form>
+    </div>
+</div>
+
+<div id="modalSenhaAdm" class="modal-overlay hidden">
+    <div class="modal-box modal-sm">
+        <div class="modal-header">
+            <h3>🔐 Acesso Dados Mestre</h3>
+            <button type="button" class="btn-close" onclick="fecharModal('modalSenhaAdm')">✖</button>
+        </div>
+        <form onsubmit="validarLoginAdm(event)">
+            <div class="form-group">
+                <label>Senha do Planejamento</label>
+                <input type="password" id="inpSenhaAdm" placeholder="Digite a senha ADM" required>
+            </div>
+            <button type="submit" class="btn-submit btn-dark">Acessar Painel</button>
+        </form>
+    </div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/calendar.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/view-agenda.js"></script>
+<script src="js/view-motorista.js"></script>
+<script src="js/view-dados-mestre.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
