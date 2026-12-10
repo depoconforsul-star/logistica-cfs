@@ -1,5 +1,5 @@
 const CONFIG = {
-    API_JAVA_URL: "",
+    API_JAVA_URL: "https://script.google.com/macros/s/AKfycbz66bqV-G-clWJ5DSz31P48Ryxj3zN60rtBiOrWhqrPj70piV15pEUb22RsxmecH5Tg/exec",
     CAMINHOES: ["CAM_CFS01GGA", "CAM_CFS02GGA", "CAM_CFS01M3", "CAM_CFS02M3"],
     HORARIOS: ["07:00 - 09:00", "09:00 - 11:00", "12:00 - 14:00", "14:00 - 16:30"],
     DIAS_SEMANA: ["Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"],
