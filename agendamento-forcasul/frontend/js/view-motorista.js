@@ -37,6 +37,7 @@ function carregarFiltroSemanasMotorista() {
 
 async function renderizarCarteiraMotorista() {
     const cont = document.getElementById("listaAtividadesMotorista");
+    cont.innerHTML = `<div class="card"><p>Carregando carteira de trabalho...</p></div>`;
     const filtroSem = document.getElementById("filtroDiaMotorista").value;
     const todos = await StorageService.listarTodos();
 
@@ -47,7 +48,7 @@ async function renderizarCarteiraMotorista() {
     );
 
     if (minhas.length === 0) {
-        cont.innerHTML = `<div class="card"><p>Nenhuma atividade aprovada na carteira.</p></div>`;
+        cont.innerHTML = `<div class="card"><p>Nenhuma atividade aprovada na carteira para este filtro.</p></div>`;
         return;
     }
 
@@ -62,12 +63,11 @@ async function renderizarCarteiraMotorista() {
                 <b>Peso:</b> ${item.pesoCarga} | <b>Tipo de Carga:</b> ${item.tipoCarga}<br>
                 ${item.observacao ? `<b>Obs:</b> ${item.observacao}` : ""}
             </p>
-
             ${item.concluido ? `
                 <div class="item-box">
                     <b>💬 Comentário do Motorista:</b> ${item.comentarioMotorista}<br>
-                    <small style="color:#0056b3;">📁 Pasta destino: ${item.caminhoPastaVirtual}</small><br>
-                    ${item.fotoBase64 ? `<img src="${item.fotoBase64}" style="max-width:100%; max-height:200px; margin-top:8px; border-radius:6px;">` : ""}
+                    <small style="color:#0056b3;">📁 Pasta no Drive: ${item.caminhoPastaVirtual}</small><br>
+                    ${item.linkFotoDrive ? `<a href="${item.linkFotoDrive}" target="_blank" style="display:inline-block; margin-top:6px; font-weight:bold; color:#0056b3;">📷 Abrir Foto no Google Drive</a>` : ""}
                 </div>
             ` : `
                 <div class="item-box">
@@ -77,17 +77,11 @@ async function renderizarCarteiraMotorista() {
                     </div>
                     <label style="font-size:12.5px; font-weight:bold;">Anexar Foto Final (Câmera ou Galeria) <span>*</span></label>
                     <div class="photo-buttons">
-                        <label class="btn-photo-opt">
-                            📷 Tirar Foto Agora
-                            <input type="file" id="cam_${item.id}" accept="image/*" capture="environment" class="hidden" onchange="marcarFotoSelecionada('${item.id}', 'cam')">
-                        </label>
-                        <label class="btn-photo-opt">
-                            🖼️ Escolher da Galeria
-                            <input type="file" id="gal_${item.id}" accept="image/*" class="hidden" onchange="marcarFotoSelecionada('${item.id}', 'gal')">
-                        </label>
+                        <label class="btn-photo-opt">📷 Tirar Foto Agora<input type="file" id="cam_${item.id}" accept="image/*" capture="environment" class="hidden" onchange="marcarFotoSelecionada('${item.id}', 'cam')"></label>
+                        <label class="btn-photo-opt">🖼️ Escolher da Galeria<input type="file" id="gal_${item.id}" accept="image/*" class="hidden" onchange="marcarFotoSelecionada('${item.id}', 'gal')"></label>
                     </div>
                     <small id="statusFoto_${item.id}" style="display:block; margin-bottom:8px; color:#166534; font-weight:bold;"></small>
-                    <button type="button" class="btn-submit btn-green" onclick="concluirAtividadeMot('${item.id}')">✅ Finalizar Atividade e Salvar Foto</button>
+                    <button type="button" id="btnFin_${item.id}" class="btn-submit btn-green" onclick="concluirAtividadeMot('${item.id}')">✅ Finalizar Atividade e Salvar Foto</button>
                 </div>
             `}
         </div>
@@ -105,12 +99,15 @@ function marcarFotoSelecionada(id, origem) {
 async function concluirAtividadeMot(id) {
     const comentario = document.getElementById(`com_${id}`).value.trim();
     const arquivo = document.getElementById(`cam_${id}`).files[0] || document.getElementById(`gal_${id}`).files[0];
-
     if (!comentario) return alert("Preencha o comentário da atividade!");
     if (!arquivo) return alert("Tire uma foto ou escolha uma da galeria!");
 
+    const btn = document.getElementById(`btnFin_${id}`);
+    btn.disabled = true;
+    btn.innerText = "Enviando foto para o Google Drive...";
+
     const fotoBase64 = await comprimirImagem(arquivo);
     await StorageService.finalizarAtividadeMotorista(id, comentario, fotoBase64);
-    alert("✅ Atividade concluída e organizada!");
+    alert("✅ Atividade concluída e foto salva nas pastas do Google Drive!");
     renderizarCarteiraMotorista();
 }
