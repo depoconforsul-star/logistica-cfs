@@ -1,4 +1,7 @@
-function abrirModalLoginAdm() { document.getElementById("inpSenhaAdm").value = ""; abrirModal("modalSenhaAdm"); }
+function abrirModalLoginAdm() {
+    document.getElementById("inpSenhaAdm").value = "";
+    abrirModal("modalSenhaAdm");
+}
 
 function validarLoginAdm(e) {
     e.preventDefault();
@@ -12,6 +15,8 @@ function validarLoginAdm(e) {
 }
 
 async function renderizarDadosMestre() {
+    document.getElementById("containerDisputasAdm").innerHTML = `<p style="color:#00aeef;">⏳ Carregando disputas...</p>`;
+    document.getElementById("containerGeralAdm").innerHTML = `<p style="color:#00aeef;">⏳ Carregando agendamentos...</p>`;
     const todos = await StorageService.listarTodos();
     renderizarDisputasAdm(todos);
     renderizarTabelaGeralAdm(todos);
@@ -22,7 +27,7 @@ function renderizarDisputasAdm(todos) {
     const emDisputa = todos.filter(x => x.status === "EM DISPUTA");
 
     if (emDisputa.length === 0) {
-        cont.innerHTML = `<p style="color:#64748b; font-size:13px;">Nenhuma disputa pendente no momento.</p>`;
+        cont.innerHTML = `<p style="color:#cbd5e1; font-size:13.5px;">✅ Nenhuma disputa pendente no momento.</p>`;
         return;
     }
 
@@ -36,17 +41,30 @@ function renderizarDisputasAdm(todos) {
     cont.innerHTML = Object.values(grupos).map(lista => {
         const ref = lista[0];
         return `
-            <div class="item-box" style="border-left:4px solid var(--orange); background:#fffbeb;">
-                <strong>🚛 ${ref.caminhao} — ${ref.diaLabel} [${ref.horario}]</strong>
-                <div style="margin-top:8px; display:flex; flex-direction:column; gap:8px;">
+            <div style="border:1.5px solid #f58220; background:#081a36; padding:14px; border-radius:10px; margin-bottom:14px;">
+                <div style="color:#f58220; font-size:15px; font-weight:bold; margin-bottom:10px; border-bottom:1px solid #1e4072; padding-bottom:6px;">
+                    🚛 ${ref.caminhao} — ${ref.diaLabel} | ⏰ ${ref.horario}
+                </div>
+                <div style="display:flex; flex-direction:column; gap:10px;">
                     ${lista.map(cand => `
-                        <div style="background:white; padding:10px; border-radius:6px; border:1px solid #e2e8f0;">
-                            <b>👤 Encarregado:</b> ${cand.encarregado}<br>
-                            <b>⚡ Prioridade:</b> ${cand.prioridade} | <b>⚖️ Peso:</b> ${cand.pesoCarga} | <b>📦 Tipo:</b> ${cand.tipoCarga}<br>
-                            ${cand.observacao ? `<small><b>Obs:</b> ${cand.observacao}</small><br>` : ""}
-                            <button type="button" class="btn-submit btn-green btn-sm" style="margin-top:6px;" onclick="decidirVencedorAdm('${cand.id}')">
-                                ✅ Aprovar este Solicitante
-                            </button>
+                        <div style="background:#13315c; color:#f8fafc; padding:12px; border-radius:8px; border:1px solid #1e4072;">
+                            <div style="font-size:14.5px; margin-bottom:4px;">
+                                👤 <b>Encarregado:</b> <span style="color:#00aeef; font-weight:bold;">${cand.encarregado}</span>
+                            </div>
+                            <div style="font-size:13px; color:#e2e8f0; margin-bottom:6px;">
+                                ⚡ <b>Prioridade:</b> ${cand.prioridade} &nbsp;|&nbsp;
+                                ⚖️ <b>Peso:</b> ${cand.pesoCarga} &nbsp;|&nbsp;
+                                📦 <b>Tipo:</b> ${cand.tipoCarga}
+                            </div>
+                            ${cand.observacao ? `<div style="font-size:12.5px; color:#cbd5e1; margin-bottom:8px;">📝 <b>Obs:</b> ${cand.observacao}</div>` : ""}
+                            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+                                <button type="button" class="btn-submit btn-green btn-sm" onclick="decidirVencedorAdm('${cand.id}', this)">
+                                    ✅ Aprovar Solicitante
+                                </button>
+                                <button type="button" class="btn-submit btn-red btn-sm" onclick="reprovarCandidatoAdm('${cand.id}', this)">
+                                    ❌ Reprovar
+                                </button>
+                            </div>
                         </div>
                     `).join("")}
                 </div>
@@ -55,10 +73,21 @@ function renderizarDisputasAdm(todos) {
     }).join("");
 }
 
-async function decidirVencedorAdm(idVencedor) {
+async function decidirVencedorAdm(idVencedor, btnEl) {
     if (!confirm("Confirmar este solicitante como vencedor da disputa?")) return;
+    btnEl.disabled = true;
+    btnEl.innerText = "⏳ Aguarde...";
     await StorageService.aprovarDisputa(idVencedor);
-    alert("✅ Disputa resolvida!");
+    alert("✅ Disputa resolvida! O vencedor foi aprovado.");
+    renderizarDadosMestre();
+}
+
+async function reprovarCandidatoAdm(idAlvo, btnEl) {
+    if (!confirm("Deseja reprovar e remover este solicitante da disputa?")) return;
+    btnEl.disabled = true;
+    btnEl.innerText = "⏳ Aguarde...";
+    await StorageService.reprovarDisputa(idAlvo);
+    alert("❌ Solicitante reprovado.");
     renderizarDadosMestre();
 }
 
@@ -75,26 +104,29 @@ async function renderizarTabelaGeralAdm(listaPronta) {
 
     const cont = document.getElementById("containerGeralAdm");
     if (ativos.length === 0) {
-        cont.innerHTML = `<p style="color:#64748b; font-size:13px;">Nenhum agendamento encontrado.</p>`;
+        cont.innerHTML = `<p style="color:#cbd5e1; font-size:13px;">Nenhum agendamento encontrado.</p>`;
         return;
     }
 
     cont.innerHTML = ativos.map(item => `
         <div class="item-box" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
             <div>
-                <strong>🚛 ${item.caminhao} | ${item.diaLabel} [${item.horario}]</strong> (${item.status})<br>
-                <small><b>Encarregado:</b> ${item.encarregado} | <b>Prio:</b> ${item.prioridade} | <b>Peso:</b> ${item.pesoCarga} | <b>Tipo:</b> ${item.tipoCarga}</small>
+                <strong style="color:#00aeef;">🚛 ${item.caminhao} | ${item.diaLabel} [${item.horario}]</strong>
+                <span style="background:#06152d; padding:2px 8px; border-radius:4px; font-size:11.5px; margin-left:6px;">${item.status}</span><br>
+                <small style="color:#e2e8f0;"><b>Encarregado:</b> ${item.encarregado} | <b>Prio:</b> ${item.prioridade} | <b>Peso:</b> ${item.pesoCarga} | <b>Tipo:</b> ${item.tipoCarga}</small>
             </div>
             <button type="button" class="btn-submit btn-red btn-sm"
-                onclick="resetarSlotAdm('${item.caminhao}', '${item.semanaId}', '${item.diaLabel}', '${item.horario}')">
+                onclick="resetarSlotAdm('${item.caminhao}', '${item.semanaId}', '${item.diaLabel}', '${item.horario}', this)">
                 🗑️ Resetar Horário (Deixar 100% Vago)
             </button>
         </div>
     `).join("");
 }
 
-async function resetarSlotAdm(caminhao, semanaId, diaLabel, horario) {
-    if (!confirm(`Apagar agendamento de ${caminhao} (${diaLabel} - ${horario}) e deixar 100% VAGO?`)) return;
+async function resetarSlotAdm(caminhao, semanaId, diaLabel, horario, btnEl) {
+    if (!confirm(`Apagar agendamento de ${caminhao} (${diaLabel} - ${horario}) e deixá-lo 100% VAGO?`)) return;
+    btnEl.disabled = true;
+    btnEl.innerText = "⏳ Resetando...";
     await StorageService.resetarHorario(caminhao, semanaId, diaLabel, horario);
     alert("🟢 Horário resetado! Está 100% vago novamente.");
     renderizarDadosMestre();
