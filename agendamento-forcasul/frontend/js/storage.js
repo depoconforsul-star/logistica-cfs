@@ -21,6 +21,13 @@ const StorageService = {
         });
     },
 
+    async reprovarDisputa(idAlvo) {
+        await fetch(CONFIG.DRIVE_SCRIPT_URL, {
+            method: "POST",
+            body: JSON.stringify({ action: "reprovarDisputa", idAlvo: idAlvo })
+        });
+    },
+
     async resetarHorario(caminhao, semanaId, diaLabel, horario) {
         await fetch(CONFIG.DRIVE_SCRIPT_URL, {
             method: "POST",
