@@ -37,7 +37,7 @@ function carregarFiltroSemanasMotorista() {
 
 async function renderizarCarteiraMotorista() {
     const cont = document.getElementById("listaAtividadesMotorista");
-    cont.innerHTML = `<div class="card"><p>Carregando carteira de trabalho...</p></div>`;
+    cont.innerHTML = `<div class="card"><p style="color:#00aeef;">⏳ Carregando carteira de trabalho...</p></div>`;
     const filtroSem = document.getElementById("filtroDiaMotorista").value;
     const todos = await StorageService.listarTodos();
 
@@ -55,19 +55,20 @@ async function renderizarCarteiraMotorista() {
     cont.innerHTML = minhas.map(item => `
         <div class="card ${item.concluido ? 'border-blue' : 'border-green'}">
             <div style="display:flex; justify-content:space-between; align-items:center;">
-                <strong>📅 ${item.diaLabel} | ⏰ ${item.horario}</strong>
+                <strong style="color:#00aeef;">📅 ${item.diaLabel} | ⏰ ${item.horario}</strong>
                 <span>${item.concluido ? '✅ CONCLUÍDO' : '⏳ PENDENTE'}</span>
             </div>
-            <p style="font-size:13.5px; margin:8px 0;">
-                <b>Encarregado:</b> ${item.encarregado} | <b>Prioridade:</b> ${item.prioridade}<br>
-                <b>Peso:</b> ${item.pesoCarga} | <b>Tipo de Carga:</b> ${item.tipoCarga}<br>
-                ${item.observacao ? `<b>Obs:</b> ${item.observacao}` : ""}
+            <p style="font-size:13.5px; margin:8px 0; line-height:1.5;">
+                <b>👤 Encarregado:</b> ${item.encarregado} | <b>⚡ Prioridade:</b> ${item.prioridade}<br>
+                <b>⚖️ Peso:</b> ${item.pesoCarga} | <b>📦 Ocupação:</b> ${item.tipoCarga}<br>
+                <b>📍 Trajeto:</b> ${item.origem || '-'} ➔ ${item.destino || '-'}<br>
+                ${item.observacao ? `<b>📝 Obs:</b> ${item.observacao}` : ""}
             </p>
             ${item.concluido ? `
                 <div class="item-box">
                     <b>💬 Comentário do Motorista:</b> ${item.comentarioMotorista}<br>
-                    <small style="color:#0056b3;">📁 Pasta no Drive: ${item.caminhoPastaVirtual}</small><br>
-                    ${item.linkFotoDrive ? `<a href="${item.linkFotoDrive}" target="_blank" style="display:inline-block; margin-top:6px; font-weight:bold; color:#0056b3;">📷 Abrir Foto no Google Drive</a>` : ""}
+                    <small style="color:#7dd3fc;">📁 Pasta no Drive: ${item.caminhoPastaVirtual}</small><br>
+                    ${item.linkFotoDrive ? `<a href="${item.linkFotoDrive}" target="_blank" style="display:inline-block; margin-top:6px; font-weight:bold; color:#4ade80;">📷 Abrir Foto no Google Drive</a>` : ""}
                 </div>
             ` : `
                 <div class="item-box">
@@ -78,9 +79,9 @@ async function renderizarCarteiraMotorista() {
                     <label style="font-size:12.5px; font-weight:bold;">Anexar Foto Final (Câmera ou Galeria) <span>*</span></label>
                     <div class="photo-buttons">
                         <label class="btn-photo-opt">📷 Tirar Foto Agora<input type="file" id="cam_${item.id}" accept="image/*" capture="environment" class="hidden" onchange="marcarFotoSelecionada('${item.id}', 'cam')"></label>
-                        <label class="btn-photo-opt">🖼️ Escolher da Galeria<input type="file" id="gal_${item.id}" accept="image/*" class="hidden" onchange="marcarFotoSelecionada('${item.id}', 'gal')"></label>
+                        <label class="btn-photo-opt">🖼️ Escolher da Galeria<input type="file" id="gal_${item.id}" accept="image/*" class="hidden" onchange="marcarFotoSelecionada('${item.id}', 'gal')">
                     </div>
-                    <small id="statusFoto_${item.id}" style="display:block; margin-bottom:8px; color:#166534; font-weight:bold;"></small>
+                    <small id="statusFoto_${item.id}" style="display:block; margin-bottom:8px; color:#4ade80; font-weight:bold;"></small>
                     <button type="button" id="btnFin_${item.id}" class="btn-submit btn-green" onclick="concluirAtividadeMot('${item.id}')">✅ Finalizar Atividade e Salvar Foto</button>
                 </div>
             `}
@@ -104,7 +105,8 @@ async function concluirAtividadeMot(id) {
 
     const btn = document.getElementById(`btnFin_${id}`);
     btn.disabled = true;
-    btn.innerText = "Enviando foto para o Google Drive...";
+    btn.style.opacity = "0.65";
+    btn.innerText = "⏳ Enviando foto para o Google Drive...";
 
     const fotoBase64 = await comprimirImagem(arquivo);
     await StorageService.finalizarAtividadeMotorista(id, comentario, fotoBase64);
