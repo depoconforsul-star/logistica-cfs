@@ -87,7 +87,7 @@
 
         <div class="card border-orange">
             <h3>⚔️ Disputas Aguardando Julgamento</h3>
-            <p class="tip-box orange">Analise encarregado, prioridade, peso e tipo de carga para definir quem fica com o horário.</p>
+            <p class="tip-box orange">Analise encarregado, prioridade, peso, ocupação e trajeto para definir quem fica com o horário.</p>
             <div id="containerDisputasAdm"></div>
         </div>
 
@@ -137,23 +137,33 @@
             </div>
 
             <div class="form-group">
-                <label>Peso da Carga <span>*</span></label>
+                <label>Peso Estimado da Carga <span>*</span></label>
                 <input type="text" id="inpPesoCarga" placeholder="Ex: 2.500 kg ou 4 ton" required>
             </div>
 
             <div class="form-group">
-                <label>Tipo de Carga <span>*</span></label>
+                <label>Ocupação da Carroceria <span>*</span></label>
                 <select id="inpTipoCarga" required>
                     <option value="">Escolher...</option>
-                    <option value="MÍNIMO">MÍNIMO</option>
-                    <option value="MÉDIO">MÉDIO</option>
-                    <option value="MÁXIMO">MÁXIMO</option>
+                    <option value="Carga Parcial (Até 25% da carroceria)">Carga Parcial (Até 25% da carroceria)</option>
+                    <option value="Meia Carga (50% da carroceria)">Meia Carga (50% da carroceria)</option>
+                    <option value="Carga Completa / Lotação (100% da carroceria)">Carga Completa / Lotação (100% da carroceria)</option>
                 </select>
             </div>
 
             <div class="form-group">
-                <label>Observação / Trajeto (Opcional)</label>
-                <input type="text" id="inpObservacao" placeholder="Ex: Canteiro Central -> Forno 1">
+                <label>Origem (Local de Coleta) <span>*</span></label>
+                <input type="text" id="inpOrigem" placeholder="Ex: Almoxarifado Central / Pátio A" required>
+            </div>
+
+            <div class="form-group">
+                <label>Destino (Local de Entrega) <span>*</span></label>
+                <input type="text" id="inpDestino" placeholder="Ex: Forno 1 / Área de Manutenção" required>
+            </div>
+
+            <div class="form-group">
+                <label>Observações (Opcional)</label>
+                <textarea id="inpObservacao" rows="2" placeholder="Detalhes adicionais do material ou içamento..."></textarea>
             </div>
 
             <button type="submit" class="btn-submit">Confirmar Solicitação</button>
