@@ -47,17 +47,20 @@ function renderizarDisputasAdm(todos) {
                 </div>
                 <div style="display:flex; flex-direction:column; gap:10px;">
                     ${lista.map(cand => `
-                        <div style="background:#13315c; color:#f8fafc; padding:12px; border-radius:8px; border:1px solid #1e4072;">
+                        <div style="background:#13315c; color:#f8fafc; padding:12px; border-radius:8px; border:1px solid #1e4072; line-height:1.5;">
                             <div style="font-size:14.5px; margin-bottom:4px;">
                                 👤 <b>Encarregado:</b> <span style="color:#00aeef; font-weight:bold;">${cand.encarregado}</span>
                             </div>
-                            <div style="font-size:13px; color:#e2e8f0; margin-bottom:6px;">
+                            <div style="font-size:13px; color:#e2e8f0;">
                                 ⚡ <b>Prioridade:</b> ${cand.prioridade} &nbsp;|&nbsp;
                                 ⚖️ <b>Peso:</b> ${cand.pesoCarga} &nbsp;|&nbsp;
-                                📦 <b>Tipo:</b> ${cand.tipoCarga}
+                                📦 <b>Ocupação:</b> ${cand.tipoCarga}
                             </div>
-                            ${cand.observacao ? `<div style="font-size:12.5px; color:#cbd5e1; margin-bottom:8px;">📝 <b>Obs:</b> ${cand.observacao}</div>` : ""}
-                            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+                            <div style="font-size:13px; color:#7dd3fc;">
+                                📍 <b>Trajeto:</b> ${cand.origem || '-'} ➔ ${cand.destino || '-'}
+                            </div>
+                            ${cand.observacao ? `<div style="font-size:12.5px; color:#cbd5e1; margin-top:4px;">📝 <b>Obs:</b> ${cand.observacao}</div>` : ""}
+                            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
                                 <button type="button" class="btn-submit btn-green btn-sm" onclick="decidirVencedorAdm('${cand.id}', this)">
                                     ✅ Aprovar Solicitante
                                 </button>
@@ -78,7 +81,7 @@ async function decidirVencedorAdm(idVencedor, btnEl) {
     btnEl.disabled = true;
     btnEl.innerText = "⏳ Aguarde...";
     await StorageService.aprovarDisputa(idVencedor);
-    alert("✅ Disputa resolvida! O vencedor foi aprovado.");
+    alert("✅ Disputa resolvida! O vencedor foi aprovado e o horário está reservado.");
     renderizarDadosMestre();
 }
 
@@ -110,10 +113,13 @@ async function renderizarTabelaGeralAdm(listaPronta) {
 
     cont.innerHTML = ativos.map(item => `
         <div class="item-box" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-            <div>
+            <div style="line-height:1.45;">
                 <strong style="color:#00aeef;">🚛 ${item.caminhao} | ${item.diaLabel} [${item.horario}]</strong>
                 <span style="background:#06152d; padding:2px 8px; border-radius:4px; font-size:11.5px; margin-left:6px;">${item.status}</span><br>
-                <small style="color:#e2e8f0;"><b>Encarregado:</b> ${item.encarregado} | <b>Prio:</b> ${item.prioridade} | <b>Peso:</b> ${item.pesoCarga} | <b>Tipo:</b> ${item.tipoCarga}</small>
+                <small style="color:#e2e8f0;">
+                    <b>Encarregado:</b> ${item.encarregado} | <b>Prio:</b> ${item.prioridade} | <b>Peso:</b> ${item.pesoCarga} | <b>Ocupação:</b> ${item.tipoCarga}<br>
+                    <b>Trajeto:</b> ${item.origem || '-'} ➔ ${item.destino || '-'}
+                </small>
             </div>
             <button type="button" class="btn-submit btn-red btn-sm"
                 onclick="resetarSlotAdm('${item.caminhao}', '${item.semanaId}', '${item.diaLabel}', '${item.horario}', this)">
