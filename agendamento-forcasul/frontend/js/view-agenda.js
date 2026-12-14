@@ -43,18 +43,30 @@ async function toggleSemana(semanaId) {
         semanaObj.dias.forEach(dia => {
             const pedidos = doCaminhao.filter(p => p.diaLabel === dia.labelCompleto && p.horario === hora);
             let classe = "slot-vago", texto = "🟢 VAGO", sub = "Clique para agendar";
+            let bloqueado = false;
 
             if (pedidos.length === 1 && pedidos[0].status === "APROVADO") {
-                classe = "slot-ocupado";
-                texto = `🔒 ${pedidos[0].encarregado}`;
-                sub = `Prio: ${pedidos[0].prioridade} (Disputar)`;
+                if (pedidos[0].julgadoPeloAdm) {
+                    classe = "slot-ocupado";
+                    texto = `⛔ ${pedidos[0].encarregado}`;
+                    sub = `RESERVADO (Indisponível)`;
+                    bloqueado = true;
+                } else {
+                    classe = "slot-ocupado";
+                    texto = `🔒 ${pedidos[0].encarregado}`;
+                    sub = `Prio: ${pedidos[0].prioridade} (Disputar)`;
+                }
             } else if (pedidos.length > 0) {
                 classe = "slot-disputa";
                 texto = `⚔️ EM DISPUTA (${pedidos.length})`;
                 sub = "Clique para entrar";
             }
 
-            html += `<td><button type="button" class="slot-btn ${classe}" onclick="abrirFormularioHorario('${semanaObj.id}', '${semanaObj.titulo}', '${dia.labelCompleto}', '${hora}', ${pedidos.length > 0})"><span>${texto}</span><small>${sub}</small></button></td>`;
+            if (bloqueado) {
+                html += `<td><button type="button" class="slot-btn ${classe}" style="opacity:0.75; cursor:not-allowed; border-color:#ef4444;" onclick="alert('⛔ Horário já julgado e reservado definitivamente pelo Planejamento.')"><span>${texto}</span><small style="color:#fca5a5;">${sub}</small></button></td>`;
+            } else {
+                html += `<td><button type="button" class="slot-btn ${classe}" onclick="abrirFormularioHorario('${semanaObj.id}', '${semanaObj.titulo}', '${dia.labelCompleto}', '${hora}', ${pedidos.length > 0})"><span>${texto}</span><small>${sub}</small></button></td>`;
+            }
         });
         html += `</tr>`;
     });
@@ -88,7 +100,7 @@ function abrirFormularioHorario(semanaId, semanaLabel, diaLabel, horario, temOcu
 
 async function salvarNovaSolicitacao(e) {
     e.preventDefault();
-    if (enviandoSolicitacao) return; // Bloqueia duplo clique imediatamente
+    if (enviandoSolicitacao) return;
     enviandoSolicitacao = true;
 
     const btnSubmit = e.target.querySelector("button[type='submit']");
@@ -111,11 +123,16 @@ async function salvarNovaSolicitacao(e) {
             observacao: document.getElementById("inpObservacao").value.trim()
         };
 
-        const salvo = await StorageService.criarSolicitacao(dados);
-        btnSubmit.innerText = "✅ Concluído!";
-
+        const resp = await StorageService.criarSolicitacao(dados);
         fecharModal("modalAgendamento");
-        alert(salvo.status === "APROVADO" ? "✅ Horário agendado com sucesso!" : "⚔️ Solicitação enviada para DISPUTA!");
+
+        if (resp.bloqueado) {
+            alert("⛔ " + resp.mensagem);
+        } else if (resp.item && resp.item.status === "APROVADO") {
+            alert("✅ Horário agendado com sucesso!");
+        } else {
+            alert("⚔️ Solicitação enviada para DISPUTA!");
+        }
 
         const bodyEl = document.getElementById(`body_${dados.semanaId}`);
         bodyEl.classList.add("hidden");
