@@ -120,6 +120,8 @@ async function salvarNovaSolicitacao(e) {
             prioridade: document.getElementById("inpPrioridade").value,
             pesoCarga: document.getElementById("inpPesoCarga").value.trim(),
             tipoCarga: document.getElementById("inpTipoCarga").value,
+            origem: document.getElementById("inpOrigem").value.trim(),
+            destino: document.getElementById("inpDestino").value.trim(),
             observacao: document.getElementById("inpObservacao").value.trim()
         };
 
