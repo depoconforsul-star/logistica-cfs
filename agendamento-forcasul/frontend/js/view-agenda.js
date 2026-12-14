@@ -1,6 +1,7 @@
 let caminhaoSelecionadoAgenda = "";
 let semanasCache = [];
 let enviandoSolicitacao = false;
+let agendamentosSemanaAtual = [];
 
 async function abrirAgendaCaminhao(caminhao) {
     caminhaoSelecionadoAgenda = caminhao;
@@ -32,7 +33,7 @@ async function toggleSemana(semanaId) {
 
     const semanaObj = semanasCache.find(s => s.id === semanaId);
     const todos = await StorageService.listarTodos();
-    const doCaminhao = todos.filter(x => x.caminhao === caminhaoSelecionadoAgenda && x.semanaId === semanaId && x.status !== "RECUSADO");
+    agendamentosSemanaAtual = todos.filter(x => x.caminhao === caminhaoSelecionadoAgenda && x.semanaId === semanaId && x.status !== "RECUSADO");
 
     let html = `<table class="schedule-table"><thead><tr><th>Horário</th>`;
     semanaObj.dias.forEach(d => { html += `<th>${d.labelCompleto}</th>`; });
@@ -41,7 +42,7 @@ async function toggleSemana(semanaId) {
     CONFIG.HORARIOS.forEach(hora => {
         html += `<tr><td class="time-col">${hora}</td>`;
         semanaObj.dias.forEach(dia => {
-            const pedidos = doCaminhao.filter(p => p.diaLabel === dia.labelCompleto && p.horario === hora);
+            const pedidos = agendamentosSemanaAtual.filter(p => p.diaLabel === dia.labelCompleto && p.horario === hora);
             let classe = "slot-vago", texto = "🟢 VAGO", sub = "Clique para agendar";
             let bloqueado = false;
 
@@ -49,7 +50,7 @@ async function toggleSemana(semanaId) {
                 if (pedidos[0].julgadoPeloAdm) {
                     classe = "slot-ocupado";
                     texto = `⛔ ${pedidos[0].encarregado}`;
-                    sub = `RESERVADO (Indisponível)`;
+                    sub = `RESERVADO (Ver detalhes)`;
                     bloqueado = true;
                 } else {
                     classe = "slot-ocupado";
@@ -63,7 +64,7 @@ async function toggleSemana(semanaId) {
             }
 
             if (bloqueado) {
-                html += `<td><button type="button" class="slot-btn ${classe}" style="opacity:0.75; cursor:not-allowed; border-color:#ef4444;" onclick="alert('⛔ Horário já julgado e reservado definitivamente pelo Planejamento.')"><span>${texto}</span><small style="color:#fca5a5;">${sub}</small></button></td>`;
+                html += `<td><button type="button" class="slot-btn ${classe}" style="opacity:0.85; cursor:pointer; border-color:#ef4444;" onclick="verDetalhesReserva('${pedidos[0].id}')"><span>${texto}</span><small style="color:#fca5a5;">${sub}</small></button></td>`;
             } else {
                 html += `<td><button type="button" class="slot-btn ${classe}" onclick="abrirFormularioHorario('${semanaObj.id}', '${semanaObj.titulo}', '${dia.labelCompleto}', '${hora}', ${pedidos.length > 0})"><span>${texto}</span><small>${sub}</small></button></td>`;
             }
@@ -73,6 +74,26 @@ async function toggleSemana(semanaId) {
 
     html += `</tbody></table>`;
     bodyEl.innerHTML = html;
+}
+
+function verDetalhesReserva(idAgendamento) {
+    const item = agendamentosSemanaAtual.find(x => x.id === idAgendamento);
+    if (!item) return;
+
+    const resumo = [
+        `⛔ HORÁRIO RESERVADO PELO PLANEJAMENTO`,
+        ``,
+        `👤 Encarregado: ${item.encarregado}`,
+        `⚡ Prioridade: ${item.prioridade}`,
+        `📦 Ocupação: ${item.tipoCarga}`,
+        `⚖️ Peso Estimado: ${item.pesoCarga}`,
+        `📍 Trajeto: ${item.origem || 'Não informado'} ➔ ${item.destino || 'Não informado'}`,
+        item.observacao ? `📝 Obs: ${item.observacao}` : ``,
+        ``,
+        `💡 Dica: Caso haja espaço na carroceria e o trajeto coincida, alinhe diretamente com o encarregado acima para aproveitar a viagem.`
+    ].filter(Boolean).join("\n");
+
+    alert(resumo);
 }
 
 function abrirFormularioHorario(semanaId, semanaLabel, diaLabel, horario, temOcupacao) {
