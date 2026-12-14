@@ -10,8 +10,7 @@ const StorageService = {
             method: "POST",
             body: JSON.stringify({ action: "criar", dados: novo })
         });
-        const resp = await res.json();
-        return resp.item;
+        return await res.json();
     },
 
     async aprovarDisputa(idVencedor) {
