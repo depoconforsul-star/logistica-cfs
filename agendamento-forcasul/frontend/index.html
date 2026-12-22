@@ -31,6 +31,10 @@
                     🚛 Carteira de Trabalho do Motorista
                     <small>Acesso exclusivo por caminhão e senha</small>
                 </button>
+                <button type="button" class="btn-big" style="background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; border: 1px solid #38bdf8;" onclick="abrirTelaResolucoes()">
+                    📸 Resoluções e Fotos
+                    <small>Ver serviços concluídos, observações e fotos por caminhão</small>
+                </button>
                 <button type="button" class="btn-big btn-dark" onclick="abrirModalLoginAdm()">
                     🔐 Dados Mestre (Planejamento)
                     <small>Julgar disputas e resetar horários</small>
@@ -50,6 +54,28 @@
             <p class="tip-box">Clique na semana desejada para abrir a grade de Segunda a Sábado. Horários ocupados abrem disputa por prioridade.</p>
             <div id="listaSemanasContainer" class="accordion-list"></div>
         </div>
+    </section>
+
+    <section id="screen-resolucoes" class="screen hidden">
+        <div class="top-bar">
+            <button type="button" class="btn-back" onclick="navegarPara('screen-dashboard')">⬅ Voltar à Dashboard</button>
+            <span class="truck-badge" style="background:#0284c7;">📸 Resoluções e Fotos</span>
+        </div>
+
+        <div class="card border-blue">
+            <h3>🚛 Selecione o Caminhão para Ver Resoluções</h3>
+            <p class="tip-box">Clique em um caminhão abaixo para filtrar as atividades finalizadas, observações e fotos tiradas pelo motorista.</p>
+            <div id="gridCaminhoesResolucoes" class="grid-trucks" style="margin-bottom: 14px;"></div>
+            
+            <div class="filter-row">
+                <select id="filtroResCaminhao" onchange="renderizarListaResolucoes()">
+                    <option value="">Todos os Caminhões</option>
+                </select>
+                <input type="text" id="filtroResTexto" placeholder="Buscar encarregado, data ou observação..." onkeyup="renderizarListaResolucoes()">
+            </div>
+        </div>
+
+        <div id="containerListaResolucoes"></div>
     </section>
 
     <section id="screen-motorista-escolha" class="screen hidden">
@@ -78,7 +104,6 @@
 
         <div id="listaAtividadesMotorista"></div>
     </section>
-
     <section id="screen-dados-mestre" class="screen hidden">
         <div class="top-bar">
             <button type="button" class="btn-back" onclick="navegarPara('screen-dashboard')">⬅ Sair dos Dados Mestre</button>
@@ -210,6 +235,7 @@
 <script src="js/view-agenda.js"></script>
 <script src="js/view-motorista.js"></script>
 <script src="js/view-dados-mestre.js"></script>
+<script src="js/view-resolucoes.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
