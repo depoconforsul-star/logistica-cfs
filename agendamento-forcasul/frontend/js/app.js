@@ -1,19 +1,23 @@
-document.addEventListener("DOMContentLoaded", () => {
+function atualizarInterfacesCaminhoes() {
     const gridSol = document.getElementById("gridCaminhoesSolicitante");
-    gridSol.innerHTML = CONFIG.CAMINHOES.map(cam => `
-        <button type="button" class="btn-truck" onclick="abrirAgendaCaminhao('${cam}')">
-            <span>🚛 ${cam}</span>
-            <span>📅 ➔</span>
-        </button>
-    `).join("");
+    if (gridSol) {
+        gridSol.innerHTML = CONFIG.CAMINHOES.map(cam => `
+            <button type="button" class="btn-truck" onclick="abrirAgendaCaminhao('${cam}')">
+                <span>🚛 ${cam}</span>
+                <span>📅 ➔</span>
+            </button>
+        `).join("");
+    }
 
     const gridMot = document.getElementById("gridCaminhoesMotorista");
-    gridMot.innerHTML = CONFIG.CAMINHOES.map(cam => `
-        <button type="button" class="btn-truck" style="border-color: var(--green); color: #166534;" onclick="pedirSenhaMotorista('${cam}')">
-            <span>🚛 ${cam}</span>
-            <span>🔐 Entrar</span>
-        </button>
-    `).join("");
+    if (gridMot) {
+        gridMot.innerHTML = CONFIG.CAMINHOES.map(cam => `
+            <button type="button" class="btn-truck" style="border-color: var(--green); color: #166534;" onclick="pedirSenhaMotorista('${cam}')">
+                <span>🚛 ${cam}</span>
+                <span>🔐 Entrar</span>
+            </button>
+        `).join("");
+    }
 
     const gridRes = document.getElementById("gridCaminhoesResolucoes");
     if (gridRes) {
@@ -26,9 +30,20 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const selAdm = document.getElementById("filtroAdmCaminhao");
+    if (selAdm) {
+        selAdm.innerHTML = `<option value="">Todos os Caminhões</option>`;
+        CONFIG.CAMINHOES.forEach(cam => selAdm.options.add(new Option(cam, cam)));
+    }
+
     const selRes = document.getElementById("filtroResCaminhao");
-    CONFIG.CAMINHOES.forEach(cam => {
-        selAdm.options.add(new Option(cam, cam));
-        if (selRes) selRes.options.add(new Option(cam, cam));
-    });
+    if (selRes) {
+        selRes.innerHTML = `<option value="">Todos os Caminhões</option>`;
+        CONFIG.CAMINHOES.forEach(cam => selRes.options.add(new Option(cam, cam)));
+    }
+}
+
+document.addEventListener("DOMContentLoaded", async () => {
+    atualizarInterfacesCaminhoes();
+    await StorageService.carregarConfigRemota();
+    atualizarInterfacesCaminhoes();
 });
