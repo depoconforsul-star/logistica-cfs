@@ -17,13 +17,12 @@ function selecionarCaminhaoResolucao(caminhao) {
     renderizarListaResolucoes();
 }
 
-function extrairUrlImagemDrive(linkDrive) {
+function extrairIdDrive(linkDrive) {
     if (!linkDrive) return "";
     const match = linkDrive.match(/\/d\/([a-zA-Z0-9_-]+)/);
-    if (match && match[1]) {
-               return "https://google.com" + match[1] + "&sz=w1000";
-    }
-    return linkDrive;
+    if (match && match[1]) return match[1];
+    const matchId = linkDrive.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+    return matchId && matchId[1] ? matchId[1] : "";
 }
 
 function renderizarListaResolucoes() {
@@ -52,7 +51,10 @@ function renderizarListaResolucoes() {
     }
 
     cont.innerHTML = concluidos.slice().reverse().map(item => {
-        const urlMiniatura = extrairUrlImagemDrive(item.linkFotoDrive);
+        const fileId = extrairIdDrive(item.linkFotoDrive);
+        const urlDireta = fileId ? ("https:\x2f\https://googleusercontent.com\x2fd\x2f" + fileId) : item.linkFotoDrive;
+        const urlThumb = fileId ? ("https:\x2f\https://google.com\x2fthumbnail?id=" + fileId + "&sz=w1000") : "";
+
         return `
             <div class="card border-green" style="margin-bottom: 16px;">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-bottom:1px solid #1e4072; padding-bottom:8px; margin-bottom:10px;">
@@ -88,9 +90,9 @@ function renderizarListaResolucoes() {
                     <div style="text-align:center; background:#081a36; padding:10px; border-radius:8px; border:1px solid #1e4072;">
                         ${item.linkFotoDrive ? `
                             <a href="${item.linkFotoDrive}" target="_blank" title="Clique para abrir em tamanho original">
-                                <img src="${urlMiniatura}" alt="Foto da resolução" 
-                                     style="width:100%; max-height:260px; object-fit:cover; border-radius:6px; border:1px solid #334155; display:block; margin-bottom:8px;"
-                                     onerror="this.style.display='none'">
+                                <img src="${urlDireta}" alt="Foto da resolução" 
+                                     style="width:100%; max-height:280px; object-fit:contain; background:#040d1d; border-radius:6px; border:1px solid #334155; display:block; margin-bottom:8px;"
+                                     onerror="if(this.src !== '${urlThumb}' && '${urlThumb}'){ this.src='${urlThumb}'; } else { this.style.display='none'; }">
                             </a>
                             <a href="${item.linkFotoDrive}" target="_blank" class="btn-submit btn-sm" style="display:inline-block; text-decoration:none; background:#0284c7;">
                                 🔍 Abrir Foto Original no Drive
