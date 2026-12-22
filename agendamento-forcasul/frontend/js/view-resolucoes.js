@@ -21,7 +21,7 @@ function extrairUrlImagemDrive(linkDrive) {
     if (!linkDrive) return "";
     const match = linkDrive.match(/\/d\/([a-zA-Z0-9_-]+)/);
     if (match && match[1]) {
-        return `https://google.com{match[1]}&sz=w1000`;
+               return "https://google.com" + match[1] + "&sz=w1000";
     }
     return linkDrive;
 }
