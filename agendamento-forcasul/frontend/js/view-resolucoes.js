@@ -52,8 +52,10 @@ function renderizarListaResolucoes() {
 
     cont.innerHTML = concluidos.slice().reverse().map(item => {
         const fileId = extrairIdDrive(item.linkFotoDrive);
-        const urlDireta = fileId ? ("https:\x2f\https://googleusercontent.com\x2fd\x2f" + fileId) : item.linkFotoDrive;
-        const urlThumb = fileId ? ("https:\x2f\https://google.com\x2fthumbnail?id=" + fileId + "&sz=w1000") : "";
+      const urlDireta = fileId ? "https://googleusercontent.com" + fileId : item.linkFotoDrive;
+      const urlThumb = fileId ? "https://google.com" + fileId + "&sz=w1000" : "";
+
+
 
         return `
             <div class="card border-green" style="margin-bottom: 16px;">
