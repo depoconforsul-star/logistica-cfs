@@ -31,13 +31,9 @@
                     🚛 Carteira de Trabalho do Motorista
                     <small>Acesso exclusivo por caminhão e senha</small>
                 </button>
-                <button type="button" class="btn-big" style="background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; border: 1px solid #38bdf8;" onclick="abrirTelaResolucoes()">
-                    📸 Resoluções e Fotos
-                    <small>Ver serviços concluídos, observações e fotos por caminhão</small>
-                </button>
                 <button type="button" class="btn-big btn-dark" onclick="abrirModalLoginAdm()">
                     🔐 Dados Mestre (Planejamento)
-                    <small>Julgar disputas e resetar horários</small>
+                    <small>Julgar disputas, ver resoluções e resetar horários</small>
                 </button>
             </div>
         </section>
@@ -58,7 +54,7 @@
 
     <section id="screen-resolucoes" class="screen hidden">
         <div class="top-bar">
-            <button type="button" class="btn-back" onclick="navegarPara('screen-dashboard')">⬅ Voltar à Dashboard</button>
+            <button type="button" class="btn-back" onclick="navegarPara('screen-dados-mestre')">⬅ Voltar aos Dados Mestre</button>
             <span class="truck-badge" style="background:#0284c7;">📸 Resoluções e Fotos</span>
         </div>
 
@@ -108,6 +104,15 @@
         <div class="top-bar">
             <button type="button" class="btn-back" onclick="navegarPara('screen-dashboard')">⬅ Sair dos Dados Mestre</button>
             <span class="truck-badge bg-dark">🔐 Dados Mestre</span>
+        </div>
+
+        <div class="card border-blue">
+            <h3>📸 Arquivo de Resoluções e Fotos</h3>
+            <p class="tip-box">Consulte os serviços já finalizados pelos motoristas, leia as observações e veja as fotos tiradas por caminhão.</p>
+            <button type="button" class="btn-big" style="width:100%; background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; border: 1px solid #38bdf8;" onclick="abrirTelaResolucoes()">
+                📸 Abrir Resoluções e Fotos dos Caminhões
+                <small>Filtrar por caminhão e visualizar imagens</small>
+            </button>
         </div>
 
         <div class="card border-orange">
