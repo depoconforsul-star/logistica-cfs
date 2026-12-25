@@ -11,6 +11,10 @@ const TIPOS_FROTA = [
 
 function extrairIconeETag(valorCompleto) {
     for (const item of TIPOS_FROTA) {
+        const prefixoComNome = `${item.icone} ${item.label} — `;
+        if (valorCompleto.startsWith(prefixoComNome)) {
+            return { icone: item.icone, tag: valorCompleto.slice(prefixoComNome.length).trim() };
+        }
         if (valorCompleto.startsWith(item.icone + " ")) {
             return { icone: item.icone, tag: valorCompleto.slice(item.icone.length + 1).trim() };
         }
@@ -102,11 +106,13 @@ async function salvarCadastrosCaminhoes(e) {
 
     for (let i = 0; i < nomesEls.length; i++) {
         const icone = iconesEls[i].value;
+        const tipoObj = TIPOS_FROTA.find(t => t.icone === icone);
+        const nomeTipo = tipoObj ? tipoObj.label : "";
         const tag = nomesEls[i].value.trim();
         const senha = senhasEls[i].value.trim();
         if (!tag || !senha) return alert("Preencha a TAG e a senha de todos os equipamentos!");
         
-        const nomeFinal = `${icone} ${tag}`;
+        const nomeFinal = `${icone} ${nomeTipo} — ${tag}`;
         if (novosCaminhoes.includes(nomeFinal)) return alert("Equipamento duplicado: " + nomeFinal);
         novosCaminhoes.push(nomeFinal);
         novasSenhas[nomeFinal] = senha;
