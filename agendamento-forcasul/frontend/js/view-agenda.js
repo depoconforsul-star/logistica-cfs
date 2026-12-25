@@ -43,10 +43,14 @@ async function toggleSemana(semanaId) {
         html += `<tr><td class="time-col">${hora}</td>`;
         semanaObj.dias.forEach(dia => {
             const pedidos = agendamentosSemanaAtual.filter(p => p.diaLabel === dia.labelCompleto && p.horario === hora);
-            let classe = "slot-vago", texto = "🟢 VAGO", sub = "Clique para agendar";
+            let classe = "slot-vago", texto = "🟢 VAGO", sub = "Clique para agendar", trajetoHtml = "";
             let bloqueado = false;
 
             if (pedidos.length === 1 && pedidos[0].status === "APROVADO") {
+                const orig = pedidos[0].origem || "N/I";
+                const dest = pedidos[0].destino || "N/I";
+                trajetoHtml = `<small style="display:block; margin-top:3px; color:#e2e8f0; font-size:11px;">📍 ${orig} ➔ ${dest}</small>`;
+
                 if (pedidos[0].julgadoPeloAdm) {
                     classe = "slot-ocupado";
                     texto = `⛔ ${pedidos[0].encarregado}`;
@@ -64,9 +68,9 @@ async function toggleSemana(semanaId) {
             }
 
             if (bloqueado) {
-                html += `<td><button type="button" class="slot-btn ${classe}" style="opacity:0.85; cursor:pointer; border-color:#ef4444;" onclick="verDetalhesReserva('${pedidos[0].id}')"><span>${texto}</span><small style="color:#fca5a5;">${sub}</small></button></td>`;
+                html += `<td><button type="button" class="slot-btn ${classe}" style="opacity:0.85; cursor:pointer; border-color:#ef4444;" onclick="verDetalhesReserva('${pedidos[0].id}')"><span>${texto}</span><small style="color:#fca5a5;">${sub}</small>${trajetoHtml}</button></td>`;
             } else {
-                html += `<td><button type="button" class="slot-btn ${classe}" onclick="abrirFormularioHorario('${semanaObj.id}', '${semanaObj.titulo}', '${dia.labelCompleto}', '${hora}', ${pedidos.length > 0})"><span>${texto}</span><small>${sub}</small></button></td>`;
+                html += `<td><button type="button" class="slot-btn ${classe}" onclick="abrirFormularioHorario('${semanaObj.id}', '${semanaObj.titulo}', '${dia.labelCompleto}', '${hora}', ${pedidos.length > 0})"><span>${texto}</span><small>${sub}</small>${trajetoHtml}</button></td>`;
             }
         });
         html += `</tr>`;
@@ -75,7 +79,6 @@ async function toggleSemana(semanaId) {
     html += `</tbody></table>`;
     bodyEl.innerHTML = html;
 }
-
 function verDetalhesReserva(idAgendamento) {
     const item = agendamentosSemanaAtual.find(x => x.id === idAgendamento);
     if (!item) return;
